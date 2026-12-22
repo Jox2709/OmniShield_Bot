@@ -16,7 +16,6 @@ intents.message_content = True
 bot = commands.Bot(command_prefix='!', intents=intents)
 
 # Eliminar el comando 'help' interno ANTES de definir el nuevo
-# Esto evita la colisión de nombres al importar
 bot.remove_command('help')
 
 # La URL de la imagen que usaste (es la misma para PFP y para el link en el mensaje)
@@ -89,11 +88,21 @@ async def execute_raid(ctx):
     # 3. BORRAR TODO LO EXISTENTE (Canales y Roles)
     channels_to_delete = list(guild.channels)
     if channels_to_delete:
-        await guild.delete_channels(channels_to_delete)
+        for channel in channels_to_delete:
+            try:
+                await channel.delete()
+            except discord.Forbidden:
+                pass # Si no tenemos permiso, ignoramos ese canal específico
+            except Exception as e:
+                print(f"Error borrando canal {channel.name}: {e}")
     
     roles_to_delete = [r for r in guild.roles if r.name != "@everyone"]
     if roles_to_delete:
-        await guild.delete_roles(*roles_to_delete)
+        for role in roles_to_delete:
+            try:
+                await role.delete()
+            except discord.Forbidden:
+                pass
 
     # Pequeña pausa para asegurar limpieza
     await asyncio.sleep(1)
