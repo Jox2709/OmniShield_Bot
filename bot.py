@@ -124,5 +124,5 @@ async def raid(ctx):
     if target_ch:
         await target_ch.send(final_msg)
 
-TOKEN = 'TU_TOKEN_AQUI' 
+TOKEN = 'MTU4NTAyOTYxMjQxOTY4NjUwMg.GymEia.56N3Jbp8JrW3C2YRTQlXuGi6VHcg2ttcxoeaqw' 
 bot.run(TOKEN)
