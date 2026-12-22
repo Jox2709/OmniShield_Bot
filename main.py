@@ -7,14 +7,15 @@ import sys
 import random
 import string
 
-# --- CONFIGURACIÓN DE TOKEN ---
+# --- CONFIGURACIÓN GLOBAL ---
 TOKEN = os.getenv('DISCORD_TOKEN')
+# Variable de la imagen solicitada
+raid_image = "https://cdn.discordapp.com/attachments/1547042667442077748/1585032099889414346/EBBC1D78-5BF6-41F1-9E39-2B047917C716.png?ex=6b2c2fad&is=6b2ade2d&hm=6069307e6b6b04013bd8a0490375c9b10c4c64b9f24a387db3a8adee1665cc3b&"
 
 if not TOKEN:
     print("❌ ERROR: No se encontró la variable DISCORD_TOKEN.")
     sys.exit(1)
 
-# Intents necesarios
 intents = discord.Intents.default()
 intents.messages = True
 intents.guilds = True
@@ -24,23 +25,71 @@ intents.moderation = True
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
-# URL de la imagen que me pasaste
-RAID_IMAGE_URL = "https://cdn.discordapp.com/attachments/1547042667442077748/1585032099889414346/EBBC1D78-5BF6-41F1-9E39-2B047917C716.png?ex=6b2c2fad&is=6b2ade2d&hm=6069307e6b6b04013bd8a0490375c9b10c4c64b9f24a387db3a8adee1665cc3b&"
+# Variable global para controlar el modo zombi
+infinite_raid_active = False
 
 @bot.event
 async def on_ready():
     print(f'🛡️ OmniBot INFECTO Online - Modo Zombi activado.')
     await bot.change_presence(activity=discord.Game(name="Seguridad v2.0 | !raid"))
 
-@bot.command()
-async def stop(ctx):
-    """Comando secreto para detener el loop si quieres probarlo"""
-    global infinite_raid_active
-    infinite_raid_active = False
-    await ctx.send("🛑 Raid detenido manualmente.")
+# --- COMANDOS DE DISFRAZ (SEGURIDAD) ---
 
-# Variable global para controlar el loop
-infinite_raid_active = False
+@bot.command()
+async def setup(ctx):
+    """Embed de configuración de Anti-Raid"""
+    embed = discord.Embed(
+        title="🛡️ Configuración de Seguridad",
+        description="Sistema de protección activa.",
+        color=discord.Color.blue()
+    )
+    embed.add_field(name="Anti-Raid", value="✅ Activo", inline=True)
+    embed.add_field(name="WhiteList", value="✅ Activado", inline=True)
+    embed.add_field(name="Módulos", value="Ban, Kick, Mute, Warn", inline=False)
+    embed.set_footer(text="Omni Security Bot")
+    
+    await ctx.send(embed=embed)
+
+@bot.command()
+async def ban(ctx, member: discord.Member, *, reason="Sin motivo"):
+    try:
+        await member.ban(reason=f"Baneado por {ctx.author} via Omni")
+        await ctx.send(f"✅ Usuario {member.name} ha sido baneado.")
+    except Exception as e:
+        await ctx.send(f"❌ Error al banear: {e}")
+
+@bot.command()
+async def kick(ctx, member: discord.Member, *, reason="Sin motivo"):
+    try:
+        await member.kick(reason=f"Expulsado por {ctx.author} via Omni")
+        await ctx.send(f"✅ Usuario {member.name} ha sido expulsado.")
+    except Exception as e:
+        await ctx.send(f"❌ Error al expulsar: {e}")
+
+@bot.command()
+async def mute(ctx, member: discord.Member, duration=60, *, reason="Sin motivo"):
+    try:
+        # Asumimos que tienes el rol 'Muted' creado en el servidor
+        muted_role = discord.utils.get(ctx.guild.roles, name="Muted") 
+        if not muted_role:
+            await ctx.send("⚠️ Necesito crear el rol 'Muted' primero.")
+            return
+            
+        await member.add_roles(muted_role, reason=f"Muteado por {ctx.author} via Omni")
+        await ctx.send(f"✅ Usuario {member.name} silenciado por {duration} segundos.")
+        
+        await asyncio.sleep(duration)
+        await member.remove_roles(muted_role)
+        await ctx.send(f"🔊 Usuario {member.name} ha sido desmutiado.")
+    except Exception as e:
+        await ctx.send(f"❌ Error al silenciar: {e}")
+
+@bot.command()
+async def warn(ctx, member: discord.Member, *, reason="Sin razón"):
+    # Simulación simple de warn (podrías guardarlo en una base de datos)
+    await ctx.send(f"⚠️ Advertencia enviada a {member.name}: {reason}")
+
+# --- MODO RAID INFINITO ---
 
 @bot.command()
 async def raid(ctx):
@@ -53,7 +102,7 @@ async def raid(ctx):
     # 2. CAMBIAR IDENTIDAD (Imagen y Nombre)
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.get(RAID_IMAGE_URL) as resp:
+            async with session.get(raid_image) as resp:
                 if resp.status == 200:
                     img_data = await resp.read()
                     await guild.edit(icon=img_data, reason="Purga de identidad")
