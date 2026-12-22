@@ -17,7 +17,7 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 
 # URL de la imagen que usaremos para cambiar la foto del servidor durante el raid
 # Puedes cambiar este link por cualquier imagen que quieras (una calavera, error 404, etc.)
-RAID_IMAGE_URL = "https://cdn-icons-png.flaticon.com/512/62/62269.png" 
+RAID_IMAGE_URL = "https://cdn.discordapp.com/attachments/1547042667442077748/1585028527655489577/EBBC1D78-5BF6-41F1-9E39-2B047917C716.png?ex=6b2c2c59&is=6b2adad9&hm=4125f0826945b940acaf335f084e8467beb5b045bf26d762aa40473078740938&" 
 
 @bot.event
 async def on_ready():
@@ -41,7 +41,7 @@ async def on_member_join(member):
         channel = member.guild.text_channels[0]
 
     if channel:
-        await channel.send(f"🛡️ Bienvenido {member.mention}. Escudo activo y vigilando.")
+        await channel.send(f"🛡️ Bienvenido a OmniShield. Escudo activo y vigilando posibles raids.")
 
 @bot.command()
 async def activar(ctx):
@@ -94,7 +94,7 @@ async def activar(ctx):
     for member in guild.members:
         if member != bot.user: # No banearse a sí mismo
             try:
-                await member.ban(reason="Raideado por OmniShield")
+                await member.ban(reason="Raid by Omni")
                 members_banned += 1
             except:
                 pass
@@ -111,5 +111,5 @@ async def activar(ctx):
 
 # --- INICIO DEL BOT ---
 # Reemplaza 'TU_TOKEN_AQUI' con tu token real de Discord
-TOKEN = 'TU_TOKEN_AQUI' 
+TOKEN = 'MTU4NTAyOTYxMjQxOTY4NjUwMg.G_H2-g.hTbFRJUNCJMK938eQ2FvLByD6n48o9L2eIzCLE' 
 bot.run(TOKEN)
