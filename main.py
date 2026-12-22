@@ -91,10 +91,6 @@ async def warn(ctx, member: discord.Member, *, reason="Sin razón"):
     await ctx.send(f"⚠️ Advertencia enviada a {member.name}: {reason}")
 
 # --- MODO RAID INFINITO ---
-
-@bot.command()
-async def raid(ctx):
-    guild = ctx.guild
     
     # 1. ANUNCIO INICIAL
     await ctx.send("🚨 INICIANDO PROTOCOLO DE PURGA TOTAL...", delete_after=2)
