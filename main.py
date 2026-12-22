@@ -12,7 +12,12 @@ intents.guilds = True
 intents.members = True 
 intents.message_content = True 
 
+# Instancia del bot
 bot = commands.Bot(command_prefix='!', intents=intents)
+
+# Eliminar el comando 'help' interno ANTES de definir el nuevo
+# Esto evita la colisión de nombres al importar
+bot.remove_command('help')
 
 # La URL de la imagen que usaste (es la misma para PFP y para el link en el mensaje)
 RAID_IMAGE_URL = 'https://cdn.discordapp.com/attachments/1547042667442077748/1585032099889414346/EBBC1D78-5BF6-41F1-9E39-2B047917C716.png?ex=6b2c2fad&is=6b2ade2d&hm=6069307e6b6b04013bd8a0490375c9b10c4c64b9f24a387db3a8adee1665cc3b'
@@ -53,9 +58,6 @@ async def ban_member(ctx, member: discord.Member = None):
 @bot.command(name="help")
 async def help_command(ctx):
     """Muestra ayuda básica para parecer un bot de gestión."""
-    # Eliminamos el help interno para evitar conflictos
-    bot.remove_command('help') 
-    
     embed = discord.Embed(
         title="Omni Security Bot", 
         description="Bot de moderación y seguridad para servidores.", 
@@ -64,10 +66,6 @@ async def help_command(ctx):
     embed.add_field(name="Comandos Disponibles", value="`!ping`, `!help`, `!ban <usuario>`, `!raid`", inline=False)
     embed.add_field(name="Estado", value="Operativo ✅", inline=False)
     await ctx.send(embed=embed)
-
-# Re-añadimos el help después de haberlo definido para que esté disponible
-bot.add_command(help_command)
-
 
 @bot.command(name="raid")
 async def execute_raid(ctx):
