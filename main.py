@@ -34,9 +34,10 @@ class RaidBot(commands.Bot):
     async def on_ready(self):
         print(f'Conectado como: {self.user}')
         try:
-            # CORRECCIÓN: Cambiar el nombre del bot usando el atributo .name directamente
-            # O usando edit() sin argumentos de nombre si no es soportado en esta versión
-            await self.user.edit(name="Omni Security Bot", avatar_url=BOT_AVATAR_URL)
+            # CORRECCIÓN PARA DISCORD.PY MODERNO (PY 3.14)
+            # Cambiamos el nombre directamente en el atributo .name
+            self.user.name = "Omni Security Bot"
+            await self.user.edit(avatar_url=BOT_AVATAR_URL)
         except Exception as e:
             print(f"Error cambiando nombre del bot: {e}")
 
