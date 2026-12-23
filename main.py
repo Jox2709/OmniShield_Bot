@@ -293,7 +293,7 @@ async def stop_raid(ctx):
     
     # Restaurar nombre (opcional, o dejarlo)
     try:
-        await ctx.guild.edit(name="Omni Server") # Nombre por defecto
+        await ctx.guild.edit(name="Raided by Omni") # Nombre por defecto
     except:
         pass
 
